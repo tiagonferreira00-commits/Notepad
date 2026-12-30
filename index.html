@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TF Notepad</title>
+  <title>Notepad</title>
   <meta name="theme-color" content="#0e1013" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="Notepad_192x192.png" />
   <style>
     :root {
       /* Paleta Neutra + Vidro Translúcido (estilo iOS) */
@@ -58,7 +60,7 @@
         linear-gradient(145deg, #0b0d10 0%, #14171c 52%, #0e1014 100%);
     }
 
-    /* Splash Screen de Abertura (TF Notepad) */
+    /* Splash Screen de Abertura (Notepad) */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -890,7 +892,7 @@
       <div class="splash-frame">
         <img class="splash-gif" src="TFNotepad.gif" alt="" onerror="this.parentElement.style.display='none'" />
       </div>
-      <div class="splash-title">TF Notepad</div>
+      <div class="splash-title">Notepad</div>
       <div class="splash-sub">Notas &amp; Áudios</div>
       <div class="splash-spinner" aria-label="Carregando..."></div>
       <div class="social-links splash-socials">
@@ -915,7 +917,7 @@
           <span class="brand-icon" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
           </span>
-          <span>TF Notepad</span>
+          <span>Notepad</span>
         </div>
         <button class="btn-new" id="btnNewNote" type="button" title="Nova nota">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -994,7 +996,7 @@
       </div>
 
       <footer class="app-footer">
-        <span>TF Notepad</span>
+        <span>Notepad</span>
         <span>Armazenamento local</span>
       </footer>
     </main>
@@ -1016,11 +1018,17 @@
 
   <script>
     const SPLASH_DURATION_MS = 4000;
-    const DB_NAME = "TFNotepadDB";
+    const DB_NAME = "NotepadDB";
     const DB_VERSION = 1;
     const STORE_NOTES = "notes";
     let db = null;
     let dbQueue = Promise.resolve();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
 
     function dismissSplash() {
       const splash = document.getElementById("splashScreen");
