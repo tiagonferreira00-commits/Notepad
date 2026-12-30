@@ -14,7 +14,7 @@
       --glass-sidebar: rgba(24, 27, 32, 0.56);
       --glass-panel: rgba(34, 38, 46, 0.44);
       --glass-panel-hover: rgba(48, 53, 64, 0.54);
-      --glass-strong: rgba(26, 29, 35, 0.82);
+      --glass-strong: rgba(26, 29, 35, 0.84);
       --glass-border: rgba(255, 255, 255, 0.12);
       --glass-border-strong: rgba(255, 255, 255, 0.22);
       --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.10);
@@ -361,13 +361,13 @@
 
     .topbar {
       height: 56px;
-      padding: 0 18px;
+      padding: 0 16px;
       border-bottom: 1px solid var(--glass-border);
       background: rgba(255, 255, 255, 0.02);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
@@ -437,8 +437,29 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .btn-save-top {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--glass-border-strong);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-save-top:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
     }
 
     .btn-auth-pill {
@@ -463,11 +484,11 @@
       border-color: var(--glass-border-strong);
     }
 
-    /* Aba de Login */
+    /* Aba de Login e Salvamento */
     .auth-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 28px 20px 40px;
+      padding: 24px 18px 40px;
       display: none;
     }
 
@@ -479,17 +500,17 @@
 
     .auth-card {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--glass-panel);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border: 1px solid var(--glass-border-strong);
       box-shadow: var(--glass-highlight), 0 20px 48px rgba(0, 0, 0, 0.35);
       border-radius: var(--radius-lg);
-      padding: 24px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .auth-header {
@@ -500,7 +521,7 @@
     }
 
     .auth-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -663,6 +684,14 @@
       word-break: break-all;
     }
 
+    .backup-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .auth-note-hint {
       font-size: 11.5px;
       color: var(--text-muted);
@@ -683,7 +712,7 @@
       gap: 16px;
     }
 
-    /* Barra de Estúdio (Gravação / Upload) */
+    /* Barra de Estúdio (Gravação / Upload / Salvar) */
     .audio-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -888,6 +917,13 @@
 
     .empty-state h2 { color: var(--text); font-size: 18px; font-weight: 600; }
     .empty-state p { font-size: 13.5px; max-width: 300px; line-height: 1.5; }
+
+    .empty-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
     .app-footer {
       border-top: 1px solid var(--glass-border);
@@ -1096,6 +1132,11 @@
         </div>
 
         <div class="topbar-actions">
+          <button class="btn-save-top" id="btnSaveTop" type="button" title="Salvar nota e áudios agora" style="display: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Salvar</span>
+          </button>
+
           <button class="btn-auth-pill" id="btnAuthTab" type="button" title="Entrar ou criar conta">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span id="authTabLabel">Login</span>
@@ -1107,7 +1148,7 @@
         </div>
       </header>
 
-      <!-- Aba de Login (E-mail/Senha + Google sem domínio próprio) -->
+      <!-- Aba de Login (E-mail/Senha + Google sem domínio próprio) e Backup -->
       <section class="auth-scroll" id="authTabPanel" aria-label="Aba de login">
         <div class="auth-card">
           <div class="auth-header">
@@ -1160,8 +1201,14 @@
 
           <div class="auth-feedback" id="authFeedback"></div>
 
+          <div class="backup-row">
+            <button class="btn-secondary" id="btnExportBackup" type="button">Salvar backup (notas + áudios)</button>
+            <label class="btn-secondary" for="importBackupInput" style="cursor:pointer;">Restaurar backup</label>
+            <input type="file" id="importBackupInput" accept="application/json" hidden />
+          </div>
+
           <p class="auth-note-hint">
-            Preencha <strong>SUPABASE_URL</strong> e <strong>SUPABASE_ANON_KEY</strong> no script. Sem login, suas notas e áudios continuam salvos localmente no navegador.
+            Preencha <strong>SUPABASE_URL</strong> e <strong>SUPABASE_ANON_KEY</strong> no script para login e sincronização de texto. Áudios ficam no dispositivo e entram no backup JSON.
           </p>
         </div>
       </section>
@@ -1179,6 +1226,11 @@
               <span>Enviar áudio</span>
             </label>
             <input type="file" id="audioFileInput" accept="audio/*" multiple hidden />
+
+            <button class="btn-audio" id="btnSaveNoteToolbar" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>Salvar nota &amp; áudios</span>
+            </button>
 
             <div class="rec-indicator" id="recIndicator" style="display: none;">
               <span class="rec-pulse"></span>
@@ -1204,10 +1256,13 @@
       <div class="empty-state" id="emptyState">
         <h2>Nenhuma nota selecionada</h2>
         <p>Crie uma nova nota para começar a escrever e gravar ou anexar seus áudios.</p>
-        <button class="btn-new" id="btnEmptyNew" type="button">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Criar primeira nota
-        </button>
+        <div class="empty-actions">
+          <button class="btn-new" id="btnEmptyNew" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Criar primeira nota
+          </button>
+          <button class="btn-auth-pill" id="btnEmptyLogin" type="button">Fazer login</button>
+        </div>
       </div>
 
       <footer class="app-footer">
@@ -1345,6 +1400,9 @@
     const searchInput = document.getElementById("searchInput");
     const btnNewNote = document.getElementById("btnNewNote");
     const btnEmptyNew = document.getElementById("btnEmptyNew");
+    const btnEmptyLogin = document.getElementById("btnEmptyLogin");
+    const btnSaveTop = document.getElementById("btnSaveTop");
+    const btnSaveNoteToolbar = document.getElementById("btnSaveNoteToolbar");
     const btnDeleteNote = document.getElementById("btnDeleteNote");
     const btnAuthTab = document.getElementById("btnAuthTab");
     const authTabLabel = document.getElementById("authTabLabel");
@@ -1362,6 +1420,8 @@
     const btnAuthSubmit = document.getElementById("btnAuthSubmit");
     const btnGoogleLogin = document.getElementById("btnGoogleLogin");
     const authFeedback = document.getElementById("authFeedback");
+    const btnExportBackup = document.getElementById("btnExportBackup");
+    const importBackupInput = document.getElementById("importBackupInput");
     const editorScroll = document.getElementById("editorScroll");
     const emptyState = document.getElementById("emptyState");
     const noteTitle = document.getElementById("noteTitle");
@@ -1401,9 +1461,7 @@
       authSessionBox.classList.toggle("show", signedIn);
       authSessionEmail.textContent = signedIn ? currentUser.email : "";
       footerMode.textContent = signedIn ? `Conta: ${currentUser.email}` : "Armazenamento local";
-      if (!signedIn) {
-        setSavingState("saved");
-      }
+      if (!signedIn) setSavingState("saved");
     }
 
     function switchView(view) {
@@ -1416,16 +1474,19 @@
         editorScroll.style.display = "none";
         emptyState.style.display = "none";
         btnDeleteNote.style.display = "none";
+        btnSaveTop.style.display = "none";
       } else {
         const note = getCurrentNote();
         if (note) {
           editorScroll.style.display = "block";
           emptyState.style.display = "none";
           btnDeleteNote.style.display = "inline-flex";
+          btnSaveTop.style.display = "inline-flex";
         } else {
           editorScroll.style.display = "none";
           emptyState.style.display = "flex";
           btnDeleteNote.style.display = "none";
+          btnSaveTop.style.display = "none";
         }
       }
     }
@@ -1706,6 +1767,29 @@
       showToast("Notas sincronizadas.");
     }
 
+    async function saveCurrentNoteExplicit() {
+      const note = getCurrentNote();
+      if (!note) return;
+      clearTimeout(saveTimeout);
+      saveTimeout = null;
+      note.title = noteTitle.value;
+      note.body = noteBody.value;
+      note.updatedAt = Date.now();
+      setSavingState("saving");
+      try {
+        await putNote(note);
+        await syncNoteToCloud(note);
+        notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        noteDate.textContent = "Atualizada em " + formatDate(note.updatedAt);
+        renderNotesList();
+        setSavingState(currentUser ? "synced" : "saved");
+        showToast("Nota e áudios salvos!");
+      } catch (err) {
+        setSavingState("error");
+        showToast("Erro ao salvar nota.");
+      }
+    }
+
     async function flushPendingSave() {
       if (!saveTimeout) return;
       clearTimeout(saveTimeout);
@@ -1720,6 +1804,95 @@
       } catch (err) {
         setSavingState("error");
         showToast("Falha ao salvar localmente.");
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(dataUrl, fallbackType = "audio/webm") {
+      const parts = String(dataUrl || "").split(",");
+      const mime = (parts[0]?.match(/data:([^;]+)/)?.[1]) || fallbackType;
+      const bin = atob(parts[1] || "");
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function exportBackupJSON() {
+      await flushPendingSave();
+      const serialized = [];
+      for (const n of notes) {
+        const audios = [];
+        for (const a of (n.audios || [])) {
+          if (!a?.blob) continue;
+          audios.push({
+            id: a.id,
+            name: a.name,
+            createdAt: a.createdAt,
+            type: a.blob.type || "audio/webm",
+            dataUrl: await blobToBase64(a.blob)
+          });
+        }
+        serialized.push({
+          id: n.id,
+          title: n.title || "",
+          body: n.body || "",
+          createdAt: n.createdAt || Date.now(),
+          updatedAt: n.updatedAt || Date.now(),
+          audios
+        });
+      }
+      const blob = new Blob([JSON.stringify({ app: "Notepad", version: 1, notes: serialized })], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `notepad-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Backup (notas + áudios) salvo!");
+    }
+
+    async function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      importBackupInput.value = "";
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed?.notes)) throw new Error("Arquivo inválido.");
+
+        for (const item of parsed.notes) {
+          const restoredAudios = (item.audios || []).map((a) => ({
+            id: a.id || generateId(),
+            name: sanitizeFileName(a.name || "audio"),
+            createdAt: a.createdAt || Date.now(),
+            blob: base64ToBlob(a.dataUrl, a.type || "audio/webm")
+          }));
+          const restored = {
+            id: item.id || generateId(),
+            title: item.title || "",
+            body: item.body || "",
+            createdAt: item.createdAt || Date.now(),
+            updatedAt: item.updatedAt || Date.now(),
+            audios: restoredAudios
+          };
+          await putNote(restored);
+          await syncNoteToCloud(restored);
+        }
+
+        notes = await getAllNotes();
+        renderNotesList();
+        if (notes.length) await selectNote(notes[0].id);
+        showToast("Backup restaurado com sucesso!");
+      } catch (_) {
+        showToast("Não foi possível restaurar o backup.");
       }
     }
 
@@ -1772,6 +1945,7 @@
         audiosList.innerHTML = "";
         editorScroll.style.display = "none";
         btnDeleteNote.style.display = "none";
+        btnSaveTop.style.display = "none";
         emptyState.style.display = activeView === "editor" ? "flex" : "none";
         renderNotesList();
         return;
@@ -1781,6 +1955,7 @@
         emptyState.style.display = "none";
         editorScroll.style.display = "block";
         btnDeleteNote.style.display = "inline-flex";
+        btnSaveTop.style.display = "inline-flex";
       }
 
       noteTitle.value = note.title || "";
@@ -2034,12 +2209,17 @@
       }
     }
 
-    // Eventos de Auth
+    // Eventos de Auth e Salvamento
     btnAuthTab.addEventListener("click", () => {
       switchView(activeView === "auth" ? "editor" : "auth");
       toggleSidebar(false);
     });
+    btnEmptyLogin.addEventListener("click", () => switchView("auth"));
     btnCloseAuthTab.addEventListener("click", () => switchView("editor"));
+    btnSaveTop.addEventListener("click", saveCurrentNoteExplicit);
+    btnSaveNoteToolbar.addEventListener("click", saveCurrentNoteExplicit);
+    btnExportBackup.addEventListener("click", exportBackupJSON);
+    importBackupInput.addEventListener("change", importBackupJSON);
     tabModeLogin.addEventListener("click", () => setAuthMode("login"));
     tabModeSignup.addEventListener("click", () => setAuthMode("signup"));
 
