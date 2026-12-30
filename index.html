@@ -17,6 +17,7 @@
       --accent: #5b8cff;
       --accent-hover: #4778f5;
       --danger: #ef5350;
+      --danger-hover: #dc3c39;
       --danger-soft: rgba(239, 83, 80, 0.14);
       --success: #34d399;
       --warning: #fbbf24;
@@ -357,11 +358,9 @@
       color: var(--text);
     }
 
-    .btn-icon.danger:hover,
-    .btn-icon.confirm-armed {
+    .btn-icon.danger:hover {
       background: var(--danger-soft);
       color: var(--danger);
-      border-color: rgba(239, 83, 80, 0.45);
     }
 
     .btn-mobile-menu {
@@ -624,6 +623,87 @@
       border-color: var(--accent);
     }
 
+    /* Modal de Confirmação */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -639,7 +719,7 @@
       transform: translateY(10px);
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 50;
+      z-index: 130;
       max-width: calc(100vw - 40px);
     }
 
@@ -653,7 +733,6 @@
     }
 
     @media (max-width: 768px) {
-      /* Splash mais abaixo no celular */
       .splash-screen {
         justify-content: flex-end;
         padding-bottom: 56px;
@@ -814,6 +893,18 @@
     </main>
   </div>
 
+  <!-- Modal de Confirmação -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="confirmTitle">Confirmar ação</div>
+      <div class="modal-desc" id="confirmDesc">Tem certeza que deseja continuar?</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnConfirmCancel" type="button">Cancelar</button>
+        <button class="btn-danger" id="btnConfirmOk" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -894,10 +985,7 @@
     let toastTimeout = null;
     let activeObjectUrls = [];
 
-    let deleteNoteArmed = false;
-    let deleteNoteTimer = null;
-    let armedAudioId = null;
-    let armedAudioTimer = null;
+    let confirmResolver = null;
 
     let mediaRecorder = null;
     let activeStream = null;
@@ -930,7 +1018,35 @@
     const audioFileInput = document.getElementById("audioFileInput");
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmTitle = document.getElementById("confirmTitle");
+    const confirmDesc = document.getElementById("confirmDesc");
+    const btnConfirmCancel = document.getElementById("btnConfirmCancel");
+    const btnConfirmOk = document.getElementById("btnConfirmOk");
     const toast = document.getElementById("toast");
+
+    function requestConfirmation({ title, message, confirmLabel = "Excluir" }) {
+      if (confirmResolver) {
+        confirmResolver(false);
+        confirmResolver = null;
+      }
+      confirmTitle.textContent = title || "Confirmar ação";
+      confirmDesc.textContent = message || "Tem certeza que deseja continuar?";
+      btnConfirmOk.textContent = confirmLabel;
+      confirmModal.classList.add("open");
+      btnConfirmCancel.focus();
+
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+      });
+    }
+
+    function closeConfirmation(confirmed) {
+      confirmModal.classList.remove("open");
+      const resolve = confirmResolver;
+      confirmResolver = null;
+      if (resolve) resolve(Boolean(confirmed));
+    }
 
     function generateId() {
       if (crypto && typeof crypto.randomUUID === "function") {
@@ -986,16 +1102,6 @@
       } else {
         statusText.textContent = "Salvo localmente";
       }
-    }
-
-    function resetDeleteArms() {
-      deleteNoteArmed = false;
-      clearTimeout(deleteNoteTimer);
-      btnDeleteNote.classList.remove("confirm-armed");
-      btnDeleteNote.title = "Excluir nota";
-
-      armedAudioId = null;
-      clearTimeout(armedAudioTimer);
     }
 
     function autoResizeTextarea() {
@@ -1069,7 +1175,6 @@
         activeObjectUrls.push(url);
 
         const safeName = sanitizeFileName(audio.name);
-        const isArmed = armedAudioId === audio.id;
 
         const card = document.createElement("div");
         card.className = "audio-card";
@@ -1084,7 +1189,7 @@
               <a class="btn-icon" href="${url}" download="${escapeHtml(safeName)}" title="Baixar áudio" aria-label="Baixar áudio">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               </a>
-              <button class="btn-icon danger ${isArmed ? "confirm-armed" : ""}" type="button" data-audio-id="${escapeHtml(audio.id)}" title="${isArmed ? "Clique novamente para remover" : "Remover áudio"}" aria-label="Remover áudio">
+              <button class="btn-icon danger" type="button" data-audio-id="${escapeHtml(audio.id)}" title="Remover áudio" aria-label="Remover áudio">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
@@ -1133,7 +1238,6 @@
 
     async function createNote() {
       await flushPendingSave();
-      resetDeleteArms();
 
       const now = Date.now();
       const newNote = {
@@ -1159,8 +1263,16 @@
 
     async function selectNote(id) {
       if (id !== currentNoteId) {
+        if (mediaRecorder && mediaRecorder.state === "recording" && recordingNoteId !== id) {
+          const keepRecording = await requestConfirmation({
+            title: "Gravação em andamento",
+            message: "Você está gravando um áudio. Deseja descartar a gravação para trocar de nota?",
+            confirmLabel: "Descartar gravação"
+          });
+          if (!keepRecording) return;
+          stopRecording(true);
+        }
         await flushPendingSave();
-        resetDeleteArms();
       }
 
       currentNoteId = id;
@@ -1218,21 +1330,19 @@
       const note = getCurrentNote();
       if (!note) return;
 
-      if (!deleteNoteArmed) {
-        deleteNoteArmed = true;
-        btnDeleteNote.classList.add("confirm-armed");
-        btnDeleteNote.title = "Clique novamente para confirmar exclusão";
-        showToast("Clique na lixeira novamente para excluir a nota.");
-        clearTimeout(deleteNoteTimer);
-        deleteNoteTimer = setTimeout(() => {
-          deleteNoteArmed = false;
-          btnDeleteNote.classList.remove("confirm-armed");
-          btnDeleteNote.title = "Excluir nota";
-        }, 4000);
-        return;
-      }
+      const audioCount = (note.audios || []).length;
+      const titleLabel = note.title?.trim() || "Sem título";
+      const audioWarning = audioCount > 0
+        ? ` Esta nota contém ${audioCount} áudio(s) que também serão apagados.`
+        : "";
 
-      resetDeleteArms();
+      const confirmed = await requestConfirmation({
+        title: "Excluir nota?",
+        message: `Tem certeza que deseja excluir "${titleLabel}"?${audioWarning}`,
+        confirmLabel: "Excluir nota"
+      });
+      if (!confirmed) return;
+
       clearTimeout(saveTimeout);
       saveTimeout = null;
 
@@ -1258,20 +1368,16 @@
       const note = getCurrentNote();
       if (!note) return;
 
-      if (armedAudioId !== audioId) {
-        armedAudioId = audioId;
-        showToast("Clique no X novamente para remover o áudio.");
-        clearTimeout(armedAudioTimer);
-        armedAudioTimer = setTimeout(() => {
-          armedAudioId = null;
-          const current = getCurrentNote();
-          if (current) renderAudios(current);
-        }, 4000);
-        renderAudios(note);
-        return;
-      }
+      const audio = (note.audios || []).find((a) => a.id === audioId);
+      const audioName = sanitizeFileName(audio?.name || "áudio");
 
-      resetDeleteArms();
+      const confirmed = await requestConfirmation({
+        title: "Remover áudio?",
+        message: `Tem certeza que deseja remover o áudio "${audioName}" desta nota?`,
+        confirmLabel: "Remover áudio"
+      });
+      if (!confirmed) return;
+
       await flushPendingSave();
 
       note.audios = (note.audios || []).filter((a) => a.id !== audioId);
@@ -1463,6 +1569,20 @@
 
     document.querySelectorAll(".splash-socials .social-link").forEach((link) => {
       link.addEventListener("click", (e) => e.stopPropagation());
+    });
+
+    btnConfirmCancel.addEventListener("click", () => closeConfirmation(false));
+    btnConfirmOk.addEventListener("click", () => closeConfirmation(true));
+    confirmModal.addEventListener("click", (e) => {
+      if (e.target === confirmModal) closeConfirmation(false);
+    });
+    window.addEventListener("keydown", (e) => {
+      if (!confirmModal.classList.contains("open")) return;
+      if (e.key === "Escape") closeConfirmation(false);
+      if (e.key === "Enter") {
+        e.preventDefault();
+        closeConfirmation(true);
+      }
     });
 
     btnNewNote.addEventListener("click", createNote);
