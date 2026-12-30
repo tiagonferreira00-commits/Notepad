@@ -142,17 +142,18 @@
     }
 
     .sidebar-header { padding: 18px 16px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15.5px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15.5px; }
 
-    .brand-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      object-fit: cover;
+      display: block;
       background: var(--accent-soft);
-      border: 1px solid var(--glass-border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-highlight);
+      flex-shrink: 0;
     }
 
     .btn-new {
@@ -494,7 +495,12 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <div class="brand">
-          <span class="brand-icon">🎙</span>
+          <img
+            class="brand-logo"
+            src="Notepad_192x192.png"
+            alt="Logo Notepad"
+            onerror="this.style.display='none'"
+          />
           <span>Notepad</span>
         </div>
         <button class="btn-new" id="btnNewNote" type="button">+ Nova</button>
@@ -641,7 +647,19 @@
     let dbQueue = Promise.resolve();
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.addEventListener("updatefound", () => {
+            const worker = reg.installing;
+            if (!worker) return;
+            worker.addEventListener("statechange", () => {
+              if (worker.state === "installed" && navigator.serviceWorker.controller) {
+                showToast("Atualização disponível — recarregue para aplicar.");
+              }
+            });
+          });
+        }).catch(() => {});
+      });
     }
 
     function dismissSplash() {
@@ -1025,9 +1043,21 @@
     btnRecord.addEventListener("click", toggleRecording); audioFileInput.addEventListener("change", handleFileUpload);
 
     window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (confirmModal.classList.contains("open")) { closeConfirmation(false); return; }
+        if (sidebar.classList.contains("open")) { toggleSidebar(false); return; }
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && hasPendingUploadOrEdit) {
         e.preventDefault();
         commitPendingSave();
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      const recording = mediaRecorder?.state === "recording";
+      if (hasPendingUploadOrEdit || recording) {
+        e.preventDefault();
+        e.returnValue = "";
       }
     });
 
