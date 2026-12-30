@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notas &amp; Áudios</title>
+  <meta name="theme-color" content="#0f1115" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --bg-sidebar: #14171d;
+      --surface: #1b1f27;
+      --surface-hover: #232833;
+      --border: #2a303c;
+      --text: #eef1f5;
+      --text-muted: #8b94a5;
+      --accent: #5b8cff;
+      --accent-hover: #4778f5;
+      --danger: #ef5350;
+      --danger-soft: rgba(239, 83, 80, 0.14);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .sidebar {
+      width: 300px;
+      min-width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 20;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 18px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .btn-new {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-new:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-new:active {
+      transform: scale(0.97);
+    }
+
+    .search-box {
+      padding: 0 16px 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .notes-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .note-item {
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .note-item:hover {
+      background: var(--surface);
+    }
+
+    .note-item.active {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .note-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .note-item-preview {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+
+    .note-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .audio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(91, 140, 255, 0.12);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .empty-list {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg);
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 58px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-icon.danger:hover,
+    .btn-icon.confirm-armed {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 83, 80, 0.45);
+    }
+
+    .btn-mobile-menu {
+      display: none;
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .status-dot.saving {
+      background: var(--warning);
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px 60px;
+    }
+
+    .editor-container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .note-title-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-family: inherit;
+    }
+
+    .note-title-input::placeholder {
+      color: #464e5e;
+    }
+
+    .note-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: -10px;
+    }
+
+    .audio-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .btn-audio {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-audio:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #3a4252;
+    }
+
+    .btn-audio:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-audio.recording {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .rec-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+      margin-left: auto;
+    }
+
+    .rec-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .audios-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .audio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .audio-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .audio-meta {
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .audio-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .audio-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .audio-card audio {
+      width: 100%;
+      height: 36px;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .note-body-input {
+      width: 100%;
+      min-height: 360px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text);
+      font-size: 15.5px;
+      line-height: 1.7;
+      font-family: inherit;
+    }
+
+    .note-body-input::placeholder {
+      color: #464e5e;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--text-muted);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .empty-state h2 {
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      font-size: 13.5px;
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #232833;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+      max-width: calc(100vw - 40px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .overlay {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 85%;
+        max-width: 320px;
+        transform: translateX(-100%);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .btn-mobile-menu {
+        display: inline-flex;
+      }
+
+      .editor-scroll {
+        padding: 20px 18px 60px;
+      }
+
+      .note-title-input {
+        font-size: 23px;
+      }
+
+      .overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 15;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>Notas &amp; Áudios</span>
+        </div>
+        <button class="btn-new" id="btnNewNote" type="button" title="Nova nota">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nova
+        </button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" class="search-input" id="searchInput" placeholder="Buscar notas..." autocomplete="off" />
+      </div>
+
+      <div class="notes-list" id="notesList"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon btn-mobile-menu" id="btnMenu" type="button" title="Lista de notas" aria-label="Abrir lista de notas">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="save-status" id="saveStatus">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Salvo localmente</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions" id="topbarActions" style="display: none;">
+          <button class="btn-icon danger" id="btnDeleteNote" type="button" title="Excluir nota" aria-label="Excluir nota">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="editor-scroll" id="editorScroll" style="display: none;">
+        <div class="editor-container">
+          <input type="text" class="note-title-input" id="noteTitle" placeholder="Título da nota..." />
+          <div class="note-date" id="noteDate"></div>
+
+          <div class="audio-toolbar">
+            <button class="btn-audio" id="btnRecord" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <span id="btnRecordLabel">Gravar áudio</span>
+            </button>
+
+            <label class="btn-audio" id="btnUploadLabel" for="audioFileInput">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Enviar áudio</span>
+            </label>
+            <input type="file" id="audioFileInput" accept="audio/*" multiple hidden />
+
+            <div class="rec-indicator" id="recIndicator" style="display: none;">
+              <span class="rec-pulse"></span>
+              <span id="recTimer">00:00</span>
+            </div>
+          </div>
+
+          <div class="audios-list" id="audiosList"></div>
+
+          <textarea class="note-body-input" id="noteBody" placeholder="Comece a escrever suas anotações..."></textarea>
+        </div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <h2>Nenhuma nota selecionada</h2>
+        <p>Crie uma nova nota para começar a escrever e gravar ou anexar seus áudios.</p>
+        <button class="btn-new" id="btnEmptyNew" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Criar primeira nota
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DB_NAME = "NotasAudiosDB";
+    const DB_VERSION = 1;
+    const STORE_NOTES = "notes";
+    let db = null;
+    let dbQueue = Promise.resolve();
+
+    function enqueueDB(fn) {
+      dbQueue = dbQueue.then(fn, fn);
+      return dbQueue;
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB indisponível neste navegador."));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NOTES)) {
+            database.createObjectStore(STORE_NOTES, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error || new Error("Erro ao abrir IndexedDB."));
+      });
+    }
+
+    function getAllNotes() {
+      return enqueueDB(() => new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NOTES, "readonly");
+        const store = tx.objectStore(STORE_NOTES);
+        const req = store.getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+        req.onerror = () => reject(req.error);
+      }));
+    }
+
+    function putNote(note) {
+      return enqueueDB(() => new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NOTES, "readwrite");
+        const store = tx.objectStore(STORE_NOTES);
+        const req = store.put(note);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      }));
+    }
+
+    function removeNoteFromDB(id) {
+      return enqueueDB(() => new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NOTES, "readwrite");
+        const store = tx.objectStore(STORE_NOTES);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      }));
+    }
+
+    let notes = [];
+    let currentNoteId = null;
+    let saveTimeout = null;
+    let toastTimeout = null;
+    let activeObjectUrls = [];
+
+    let deleteNoteArmed = false;
+    let deleteNoteTimer = null;
+    let armedAudioId = null;
+    let armedAudioTimer = null;
+
+    let mediaRecorder = null;
+    let activeStream = null;
+    let recordingNoteId = null;
+    let discardRecording = false;
+    let audioChunks = [];
+    let recTimerInterval = null;
+    let recSeconds = 0;
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const btnMenu = document.getElementById("btnMenu");
+    const notesList = document.getElementById("notesList");
+    const searchInput = document.getElementById("searchInput");
+    const btnNewNote = document.getElementById("btnNewNote");
+    const btnEmptyNew = document.getElementById("btnEmptyNew");
+    const btnDeleteNote = document.getElementById("btnDeleteNote");
+    const topbarActions = document.getElementById("topbarActions");
+    const editorScroll = document.getElementById("editorScroll");
+    const emptyState = document.getElementById("emptyState");
+    const noteTitle = document.getElementById("noteTitle");
+    const noteBody = document.getElementById("noteBody");
+    const noteDate = document.getElementById("noteDate");
+    const audiosList = document.getElementById("audiosList");
+    const btnRecord = document.getElementById("btnRecord");
+    const btnRecordLabel = document.getElementById("btnRecordLabel");
+    const btnUploadLabel = document.getElementById("btnUploadLabel");
+    const recIndicator = document.getElementById("recIndicator");
+    const recTimer = document.getElementById("recTimer");
+    const audioFileInput = document.getElementById("audioFileInput");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const toast = document.getElementById("toast");
+
+    function generateId() {
+      if (crypto && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function formatDate(ts) {
+      return new Intl.DateTimeFormat("pt-BR", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(new Date(ts || Date.now()));
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 KB";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function formatDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function sanitizeFileName(name) {
+      return String(name || "audio")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120) || "audio";
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function setSavingState(state) {
+      statusDot.classList.remove("saving", "error");
+      if (state === "saving") {
+        statusDot.classList.add("saving");
+        statusText.textContent = "Salvando...";
+      } else if (state === "error") {
+        statusDot.classList.add("error");
+        statusText.textContent = "Erro ao salvar";
+      } else {
+        statusText.textContent = "Salvo localmente";
+      }
+    }
+
+    function resetDeleteArms() {
+      deleteNoteArmed = false;
+      clearTimeout(deleteNoteTimer);
+      btnDeleteNote.classList.remove("confirm-armed");
+      btnDeleteNote.title = "Excluir nota";
+
+      armedAudioId = null;
+      clearTimeout(armedAudioTimer);
+    }
+
+    function autoResizeTextarea() {
+      noteBody.style.height = "auto";
+      noteBody.style.height = Math.max(360, noteBody.scrollHeight) + "px";
+    }
+
+    function toggleSidebar(force) {
+      const open = typeof force === "boolean" ? force : !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      overlay.classList.toggle("show", open);
+    }
+
+    function clearObjectUrls() {
+      activeObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+      activeObjectUrls = [];
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str == null ? "" : String(str);
+      return div.innerHTML;
+    }
+
+    function renderNotesList() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = notes.filter((n) => {
+        if (!query) return true;
+        const inTitle = (n.title || "").toLowerCase().includes(query);
+        const inBody = (n.body || "").toLowerCase().includes(query);
+        const inAudios = (n.audios || []).some((a) => (a.name || "").toLowerCase().includes(query));
+        return inTitle || inBody || inAudios;
+      });
+
+      notesList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        notesList.innerHTML = `<div class="empty-list">${query ? "Nenhuma nota encontrada." : "Suas notas aparecerão aqui."}</div>`;
+        return;
+      }
+
+      filtered.forEach((note) => {
+        const el = document.createElement("div");
+        el.className = "note-item" + (note.id === currentNoteId ? " active" : "");
+        const audioCount = (note.audios || []).length;
+
+        el.innerHTML = `
+          <div class="note-item-title">${escapeHtml(note.title || "Sem título")}</div>
+          <div class="note-item-preview">${escapeHtml(note.body || "Nota vazia...")}</div>
+          <div class="note-item-meta">
+            <span>${formatDate(note.updatedAt)}</span>
+            ${audioCount > 0 ? `<span class="audio-badge">🎙 ${audioCount}</span>` : ""}
+          </div>
+        `;
+        el.addEventListener("click", async () => {
+          await selectNote(note.id);
+          toggleSidebar(false);
+        });
+        notesList.appendChild(el);
+      });
+    }
+
+    function renderAudios(note) {
+      clearObjectUrls();
+      audiosList.innerHTML = "";
+
+      const audios = note.audios || [];
+      audios.forEach((audio) => {
+        if (!audio || !audio.blob) return;
+        const url = URL.createObjectURL(audio.blob);
+        activeObjectUrls.push(url);
+
+        const safeName = sanitizeFileName(audio.name);
+        const isArmed = armedAudioId === audio.id;
+
+        const card = document.createElement("div");
+        card.className = "audio-card";
+
+        card.innerHTML = `
+          <div class="audio-card-top">
+            <div class="audio-meta">
+              <div class="audio-name">${escapeHtml(safeName)}</div>
+              <div class="audio-sub">${formatDate(audio.createdAt)} • ${formatBytes(audio.blob.size)}</div>
+            </div>
+            <div class="audio-card-actions">
+              <a class="btn-icon" href="${url}" download="${escapeHtml(safeName)}" title="Baixar áudio" aria-label="Baixar áudio">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </a>
+              <button class="btn-icon danger ${isArmed ? "confirm-armed" : ""}" type="button" data-audio-id="${escapeHtml(audio.id)}" title="${isArmed ? "Clique novamente para remover" : "Remover áudio"}" aria-label="Remover áudio">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+          <audio controls preload="metadata" playsinline src="${url}"></audio>
+        `;
+
+        const audioEl = card.querySelector("audio");
+        audioEl.addEventListener("play", () => {
+          document.querySelectorAll(".audio-card audio").forEach((other) => {
+            if (other !== audioEl) other.pause();
+          });
+        });
+
+        card.querySelector("button[data-audio-id]").addEventListener("click", () => {
+          deleteAudio(audio.id);
+        });
+
+        audiosList.appendChild(card);
+      });
+    }
+
+    function getNoteById(id) {
+      return notes.find((n) => n.id === id) || null;
+    }
+
+    function getCurrentNote() {
+      return getNoteById(currentNoteId);
+    }
+
+    async function flushPendingSave() {
+      if (!saveTimeout) return;
+      clearTimeout(saveTimeout);
+      saveTimeout = null;
+      const note = getCurrentNote();
+      if (!note) return;
+      try {
+        await putNote(note);
+        notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        setSavingState("saved");
+      } catch (err) {
+        setSavingState("error");
+        showToast("Falha ao salvar localmente.");
+      }
+    }
+
+    async function createNote() {
+      await flushPendingSave();
+      resetDeleteArms();
+
+      const now = Date.now();
+      const newNote = {
+        id: generateId(),
+        title: "",
+        body: "",
+        audios: [],
+        createdAt: now,
+        updatedAt: now
+      };
+      notes.unshift(newNote);
+      try {
+        await putNote(newNote);
+        setSavingState("saved");
+      } catch (err) {
+        setSavingState("error");
+        showToast("Erro ao criar nota no armazenamento local.");
+      }
+      await selectNote(newNote.id);
+      toggleSidebar(false);
+      noteTitle.focus();
+    }
+
+    async function selectNote(id) {
+      if (id !== currentNoteId) {
+        await flushPendingSave();
+        resetDeleteArms();
+      }
+
+      currentNoteId = id;
+      const note = getCurrentNote();
+
+      if (!note) {
+        clearObjectUrls();
+        audiosList.innerHTML = "";
+        editorScroll.style.display = "none";
+        topbarActions.style.display = "none";
+        emptyState.style.display = "flex";
+        renderNotesList();
+        return;
+      }
+
+      emptyState.style.display = "none";
+      editorScroll.style.display = "block";
+      topbarActions.style.display = "flex";
+
+      noteTitle.value = note.title || "";
+      noteBody.value = note.body || "";
+      noteDate.textContent = "Atualizada em " + formatDate(note.updatedAt);
+
+      autoResizeTextarea();
+      renderAudios(note);
+      renderNotesList();
+    }
+
+    function scheduleSave() {
+      const note = getCurrentNote();
+      if (!note) return;
+
+      setSavingState("saving");
+      note.title = noteTitle.value;
+      note.body = noteBody.value;
+      note.updatedAt = Date.now();
+
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(async () => {
+        saveTimeout = null;
+        try {
+          await putNote(note);
+          notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          noteDate.textContent = "Atualizada em " + formatDate(note.updatedAt);
+          renderNotesList();
+          setSavingState("saved");
+        } catch (err) {
+          setSavingState("error");
+          showToast("Falha ao salvar nota (verifique espaço do navegador).");
+        }
+      }, 350);
+    }
+
+    async function deleteCurrentNote() {
+      const note = getCurrentNote();
+      if (!note) return;
+
+      if (!deleteNoteArmed) {
+        deleteNoteArmed = true;
+        btnDeleteNote.classList.add("confirm-armed");
+        btnDeleteNote.title = "Clique novamente para confirmar exclusão";
+        showToast("Clique na lixeira novamente para excluir a nota.");
+        clearTimeout(deleteNoteTimer);
+        deleteNoteTimer = setTimeout(() => {
+          deleteNoteArmed = false;
+          btnDeleteNote.classList.remove("confirm-armed");
+          btnDeleteNote.title = "Excluir nota";
+        }, 4000);
+        return;
+      }
+
+      resetDeleteArms();
+      clearTimeout(saveTimeout);
+      saveTimeout = null;
+
+      if (recordingNoteId === note.id) {
+        stopRecording(true);
+      }
+
+      try {
+        await removeNoteFromDB(note.id);
+        notes = notes.filter((n) => n.id !== note.id);
+        const nextId = notes.length ? notes[0].id : null;
+        currentNoteId = null;
+        await selectNote(nextId);
+        setSavingState("saved");
+        showToast("Nota excluída.");
+      } catch (err) {
+        setSavingState("error");
+        showToast("Erro ao excluir nota.");
+      }
+    }
+
+    async function deleteAudio(audioId) {
+      const note = getCurrentNote();
+      if (!note) return;
+
+      if (armedAudioId !== audioId) {
+        armedAudioId = audioId;
+        showToast("Clique no X novamente para remover o áudio.");
+        clearTimeout(armedAudioTimer);
+        armedAudioTimer = setTimeout(() => {
+          armedAudioId = null;
+          const current = getCurrentNote();
+          if (current) renderAudios(current);
+        }, 4000);
+        renderAudios(note);
+        return;
+      }
+
+      resetDeleteArms();
+      await flushPendingSave();
+
+      note.audios = (note.audios || []).filter((a) => a.id !== audioId);
+      note.updatedAt = Date.now();
+      try {
+        await putNote(note);
+        notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        renderAudios(note);
+        renderNotesList();
+        setSavingState("saved");
+        showToast("Áudio removido.");
+      } catch (err) {
+        setSavingState("error");
+        showToast("Erro ao remover áudio.");
+      }
+    }
+
+    function cleanupRecorderUI() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+      clearInterval(recTimerInterval);
+      recTimerInterval = null;
+      btnRecord.classList.remove("recording");
+      btnRecordLabel.textContent = "Gravar áudio";
+      recIndicator.style.display = "none";
+      btnUploadLabel.style.pointerEvents = "";
+      btnUploadLabel.style.opacity = "";
+      mediaRecorder = null;
+      recordingNoteId = null;
+      audioChunks = [];
+    }
+
+    function stopRecording(discard = false) {
+      if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        cleanupRecorderUI();
+        return;
+      }
+      discardRecording = discard;
+      try {
+        mediaRecorder.stop();
+      } catch (_) {
+        cleanupRecorderUI();
+      }
+    }
+
+    function pickSupportedMimeType() {
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return "";
+      }
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus"
+      ];
+      return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+    }
+
+    async function toggleRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecording(false);
+        return;
+      }
+
+      const note = getCurrentNote();
+      if (!note) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("Seu navegador não suporta gravação de áudio.");
+        return;
+      }
+
+      try {
+        await flushPendingSave();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeStream = stream;
+        recordingNoteId = note.id;
+        discardRecording = false;
+        audioChunks = [];
+
+        const mimeType = pickSupportedMimeType();
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onerror = () => {
+          cleanupRecorderUI();
+          showToast("Erro durante a gravação.");
+        };
+
+        mediaRecorder.onstop = async () => {
+          const targetNoteId = recordingNoteId;
+          const shouldDiscard = discardRecording;
+          const finalMime = mediaRecorder?.mimeType || mimeType || "audio/webm";
+          const blob = new Blob(audioChunks, { type: finalMime });
+
+          cleanupRecorderUI();
+
+          if (shouldDiscard || !blob.size) return;
+
+          const targetNote = getNoteById(targetNoteId);
+          if (!targetNote) return;
+
+          const ext = finalMime.includes("mp4") ? "m4a" : finalMime.includes("ogg") ? "ogg" : "webm";
+          const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, "-");
+          const audioEntry = {
+            id: generateId(),
+            name: sanitizeFileName(`Gravacao ${stamp}.${ext}`),
+            blob,
+            createdAt: Date.now()
+          };
+
+          targetNote.audios = [audioEntry, ...(targetNote.audios || [])];
+          targetNote.updatedAt = Date.now();
+
+          setSavingState("saving");
+          try {
+            await putNote(targetNote);
+            notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            if (currentNoteId === targetNote.id) {
+              renderAudios(targetNote);
+              noteDate.textContent = "Atualizada em " + formatDate(targetNote.updatedAt);
+            }
+            renderNotesList();
+            setSavingState("saved");
+            showToast("Gravação salva na nota!");
+          } catch (err) {
+            setSavingState("error");
+            showToast("Erro ao salvar gravação no armazenamento local.");
+          }
+        };
+
+        mediaRecorder.start(1000);
+        recSeconds = 0;
+        recTimer.textContent = "00:00";
+        btnRecord.classList.add("recording");
+        btnRecordLabel.textContent = "Parar gravação";
+        recIndicator.style.display = "inline-flex";
+        btnUploadLabel.style.pointerEvents = "none";
+        btnUploadLabel.style.opacity = "0.5";
+
+        recTimerInterval = setInterval(() => {
+          recSeconds++;
+          recTimer.textContent = formatDuration(recSeconds);
+        }, 1000);
+      } catch (err) {
+        cleanupRecorderUI();
+        showToast("Permissão de microfone negada ou indisponível.");
+      }
+    }
+
+    async function handleFileUpload(e) {
+      const note = getCurrentNote();
+      if (!note) return;
+      const files = Array.from(e.target.files || []);
+      audioFileInput.value = "";
+      if (!files.length) return;
+
+      await flushPendingSave();
+      setSavingState("saving");
+
+      const now = Date.now();
+      const entries = files.map((file, idx) => ({
+        id: generateId(),
+        name: sanitizeFileName(file.name || `Audio ${idx + 1}`),
+        blob: file,
+        createdAt: now + idx
+      }));
+
+      note.audios = [...entries.reverse(), ...(note.audios || [])];
+      note.updatedAt = Date.now();
+
+      try {
+        await putNote(note);
+        notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        renderAudios(note);
+        renderNotesList();
+        setSavingState("saved");
+        showToast(entries.length === 1 ? "Áudio adicionado!" : `${entries.length} áudios adicionados!`);
+      } catch (err) {
+        setSavingState("error");
+        showToast("Erro ao anexar áudio.");
+      }
+    }
+
+    btnNewNote.addEventListener("click", createNote);
+    btnEmptyNew.addEventListener("click", createNote);
+    btnDeleteNote.addEventListener("click", deleteCurrentNote);
+    btnMenu.addEventListener("click", () => toggleSidebar());
+    overlay.addEventListener("click", () => toggleSidebar(false));
+    searchInput.addEventListener("input", renderNotesList);
+    noteTitle.addEventListener("input", scheduleSave);
+    noteBody.addEventListener("input", () => {
+      autoResizeTextarea();
+      scheduleSave();
+    });
+    btnRecord.addEventListener("click", toggleRecording);
+    audioFileInput.addEventListener("change", handleFileUpload);
+
+    window.addEventListener("beforeunload", () => {
+      if (saveTimeout) {
+        clearTimeout(saveTimeout);
+        const note = getCurrentNote();
+        if (note && db) {
+          try {
+            const tx = db.transaction(STORE_NOTES, "readwrite");
+            tx.objectStore(STORE_NOTES).put(note);
+          } catch (_) {}
+        }
+      }
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecording(false);
+      }
+    });
+
+    (async function init() {
+      try {
+        await openDB();
+        notes = await getAllNotes();
+        setSavingState("saved");
+        if (notes.length > 0) {
+          await selectNote(notes[0].id);
+        } else {
+          await selectNote(null);
+        }
+      } catch (err) {
+        setSavingState("error");
+        await selectNote(null);
+        showToast("Armazenamento local indisponível neste modo.");
+      }
+    })();
+  </script>
+</body>
+</html>
