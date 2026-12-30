@@ -1,4 +1,4 @@
-const CACHE_NAME = "notepad-v8";
+const CACHE_NAME = "notepad-v9";
 const ASSETS = [
   "./",
   "./index.html",
